@@ -7,7 +7,7 @@ import { Menu, X, Download, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { navLinks, profile } from "@/lib/portfolio-data";
-import { cn } from "@/lib/utils";
+import { cn, assetPath } from "@/lib/utils";
 
 export function Navbar() {
   const [scrolled, setScrolled] = React.useState(false);
@@ -111,7 +111,7 @@ export function Navbar() {
               className="hidden rounded-full shadow-sm sm:inline-flex"
             >
               <a
-                href="/Eduardo_Poveda_CV.pdf"
+                href={assetPath("/Eduardo_Poveda_CV.pdf")}
                 download
                 className="group gap-1.5"
               >
@@ -158,7 +158,7 @@ export function Navbar() {
                 </Link>
               ))}
               <a
-                href="/Eduardo_Poveda_CV.pdf"
+                href={assetPath("/Eduardo_Poveda_CV.pdf")}
                 download
                 onClick={() => setOpen(false)}
                 className="mt-1 flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2.5 text-sm font-medium text-primary"

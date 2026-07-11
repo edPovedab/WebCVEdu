@@ -14,6 +14,7 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  MailOpen,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -94,30 +95,36 @@ export function Contact() {
     defaultValues: { name: "", email: "", subject: "", message: "" },
   });
 
-  const onSubmit = async (values: ContactFormValues) => {
-    try {
-      setStatus("submitting");
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error || "Something went wrong. Please try again.");
-      }
+  const onSubmit = (values: ContactFormValues) => {
+    // GitHub Pages has no backend, so we hand the message off to the
+    // visitor's email client via a prefilled mailto: link. The form
+    // validation above guarantees the fields are well-formed.
+    setStatus("submitting");
+
+    const body = [
+      `Name: ${values.name}`,
+      `Email: ${values.email}`,
+      "",
+      values.message,
+      "",
+      "— Sent from eduardo's portfolio website",
+    ].join("\n");
+
+    const mailtoUrl = `mailto:${profile.email}?subject=${encodeURIComponent(
+      values.subject
+    )}&body=${encodeURIComponent(body)}`;
+
+    // Slight delay so the user sees the "Opening email..." state.
+    setTimeout(() => {
+      window.location.href = mailtoUrl;
       setStatus("success");
-      toast.success("Message sent!", {
-        description: "Thanks for reaching out — I'll get back to you soon.",
+      toast.success("Opening your email client", {
+        description:
+          "If nothing happened, write me directly at edupove24@gmail.com.",
       });
       reset();
-      setTimeout(() => setStatus("idle"), 4000);
-    } catch (err) {
-      setStatus("idle");
-      const message =
-        err instanceof Error ? err.message : "Something went wrong. Please try again.";
-      toast.error("Couldn't send message", { description: message });
-    }
+      setTimeout(() => setStatus("idle"), 5000);
+    }, 600);
   };
 
   return (
@@ -291,6 +298,23 @@ export function Contact() {
               )}
             </div>
 
+            {/* Mailto notice */}
+            <p className="mt-4 flex items-start gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+              <MailOpen className="mt-0.5 size-3.5 shrink-0 text-primary" />
+              <span>
+                Submitting opens your email app with everything prefilled —
+                just hit <strong className="font-semibold text-foreground">Send</strong>.
+                Prefer it direct? Write to{" "}
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  {profile.email}
+                </a>
+                .
+              </span>
+            </p>
+
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button
                 type="submit"
@@ -301,12 +325,12 @@ export function Contact() {
                 {status === "submitting" ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Sending...
+                    Opening email...
                   </>
                 ) : status === "success" ? (
                   <>
                     <CheckCircle2 className="size-4" />
-                    Sent!
+                    Email opened
                   </>
                 ) : (
                   <>

@@ -31,3 +31,31 @@ Stage Summary:
 - Production-ready single-page portfolio at the / route. Modern dark-first design with emerald/amber palette, full responsive layout, sticky footer, working contact form with validated API, downloadable CV, theme toggle, scroll-spy navigation, and Framer Motion animations throughout.
 - All content sourced from the user's CV. Ready to push to GitHub as a personal presentation page.
 - Artifacts: src/app/{page.tsx,layout.tsx,globals.css,api/contact/route.ts}, src/components/portfolio/*, src/components/{theme-provider,theme-toggle}.tsx, src/lib/portfolio-data.ts, public/Eduardo_Poveda_CV.pdf.
+
+---
+Task ID: 2
+Agent: Z.ai Code (main)
+Task: Adapt the portfolio for GitHub Pages deployment — static export, automatic basePath, mailto contact fallback, GitHub Actions workflow, README update.
+
+Work Log:
+- Updated next.config.ts: output "export", basePath/assetPrefix derived from GITHUB_REPOSITORY env (auto in GitHub Actions, empty in dev), images unoptimized, trailingSlash true, typescript.ignoreBuildErrors true (examples/ folder has optional deps).
+- Added public/.nojekyll so GitHub Pages serves the _next/ folder (Jekyll ignores underscore-prefixed dirs by default).
+- Added assetPath() helper to src/lib/utils.ts — prefixes raw <a href> paths with NEXT_PUBLIC_BASE_PATH. Next <Link> and next/image handle basePath automatically, but raw <a> tags do not.
+- Updated CV download links in navbar.tsx (2 places: desktop button + mobile menu) and hero.tsx (1 place) to use assetPath("/Eduardo_Poveda_CV.pdf").
+- Rewrote contact.tsx to use mailto: instead of POST /api/contact (GitHub Pages has no backend). Form still validates via react-hook-form + zod, then opens the visitor's email client with subject + body prefilled. Added a notice explaining the behavior + a direct email fallback link.
+- Deleted src/app/api/ folder (both route.ts files) — API routes break `output: export` builds.
+- Created .github/workflows/deploy.yml: triggers on push to main, uses setup-bun + next build + upload-pages-artifact + deploy-pages. basePath wired automatically via GITHUB_REPOSITORY.
+- Rewrote README.md in Spanish with full GitHub Pages deployment instructions (3 steps: push code, enable Pages → GitHub Actions source, done).
+
+Verification:
+- `bun run lint` — clean.
+- Production build tested with GITHUB_REPOSITORY="eduardo/portfolio" NODE_ENV=production: ✓ Compiled successfully, ✓ Generating static pages (3/3), out/ folder produced with index.html + Eduardo_Poveda_CV.pdf + .nojekyll + _next/ assets.
+- Confirmed basePath applied in built HTML: assets reference /portfolio/_next/... and CV link is /portfolio/Eduardo_Poveda_CV.pdf.
+- Dev server (no basePath) returns HTTP 200, page renders with no console/page errors.
+- Agent Browser: all sections present, contact form submits → mailto behavior (opens email client), CV download links resolve.
+- git status confirms: next.config.ts modified, api routes deleted, .github/ + public/.nojekyll added, README/contact/hero/navbar/utils modified. /out/ already in .gitignore.
+
+Stage Summary:
+- Project is now 100% GitHub Pages-ready. User only needs to: git push to a public repo, then enable Pages → Source: GitHub Actions. Workflow auto-builds and deploys to https://<user>.github.io/<repo>/.
+- basePath is fully automatic (reads GITHUB_REPOSITORY in CI, empty in dev) — no manual config needed.
+- Contact form uses mailto (zero backend, works on Pages). CV download works with basePath. Static export verified end-to-end.

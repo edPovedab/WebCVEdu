@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { profile, stats } from "@/lib/portfolio-data";
+import { assetPath } from "@/lib/utils";
 
 const container = {
   hidden: { opacity: 0 },
@@ -155,7 +156,7 @@ export function Hero() {
               variant="outline"
               className="group rounded-full border-border/60 bg-card/40 backdrop-blur-sm"
             >
-              <a href="/Eduardo_Poveda_CV.pdf" download className="gap-2">
+              <a href={assetPath("/Eduardo_Poveda_CV.pdf")} download className="gap-2">
                 <Download className="size-4" />
                 Download CV
               </a>

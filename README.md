@@ -4,6 +4,8 @@
 
 Portafolio web moderno, responsive y animado construido con Next.js 16, TypeScript, Tailwind CSS y shadcn/ui. Diseñado para destacar mi trayectoria como **Accounts Payable Analyst** y mi transición hacia **Data & Process Automation Engineering**.
 
+🔗 **Demo en vivo:** `https://TU_USUARIO.github.io/TU_REPOSITORIO/`
+
 ---
 
 ## ✨ Características
@@ -13,10 +15,11 @@ Portafolio web moderno, responsive y animado construido con Next.js 16, TypeScri
 - 🌗 **Modo claro/oscuro** con toggle persistente (next-themes)
 - ⚡ **Animaciones fluidas** con Framer Motion (scroll reveal, stagger, hover effects)
 - 🧭 **Navegación inteligente** con scroll-spy (resalta la sección activa) y menú hamburguesa en móvil
-- 📝 **Formulario de contacto** validado con react-hook-form + zod y API endpoint
+- 📝 **Formulario de contacto** validado que abre el cliente de correo con todo prellenado (funciona en GitHub Pages, sin backend)
 - 📄 **CV descargable** directamente desde el sitio
 - 🔍 **SEO optimizado** con metadata, OpenGraph y Twitter Cards
 - ♿ **Accesible** — HTML semántico, ARIA labels, navegación por teclado
+- 🚀 **Despliegue automático** en GitHub Pages vía GitHub Actions
 
 ---
 
@@ -30,14 +33,14 @@ Portafolio web moderno, responsive y animado construido con Next.js 16, TypeScri
 | **Experience** | Timeline vertical con Roche y Accenture + badges de métricas |
 | **Achievements** | 4 logros destacados con métricas (80% backlog, 30% tiempo, etc.) |
 | **Education** | Universidad Fidélitas (en progreso, 74%) y Universidad de Costa Rica |
-| **Contact** | Formulario validado + tarjeta con datos de contacto |
+| **Contact** | Formulario validado que abre tu cliente de correo + datos de contacto |
 | **Footer** | Navegación, enlaces sociales y botón "Back to top" |
 
 ---
 
 ## 🛠️ Stack Tecnológico
 
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router · Static Export)
 - **Lenguaje:** TypeScript 5
 - **Estilos:** Tailwind CSS 4 + [shadcn/ui](https://ui.shadcn.com/)
 - **Animaciones:** Framer Motion
@@ -45,15 +48,15 @@ Portafolio web moderno, responsive y animado construido con Next.js 16, TypeScri
 - **Temas:** next-themes
 - **Iconos:** Lucide React
 - **Fuentes:** Geist Sans & Geist Mono
+- **Despliegue:** GitHub Pages (vía GitHub Actions)
 
 ---
 
-## 🚀 Puesta en marcha
+## 🚀 Puesta en marcha (desarrollo local)
 
 ### Requisitos previos
 
-- [Node.js](https://nodejs.org/) 18.17+ o [Bun](https://bun.sh/)
-- Un gestor de paquetes: npm, yarn, pnpm o bun
+- [Bun](https://bun.sh/) (recomendado) o Node.js 18.17+
 
 ### Instalación
 
@@ -62,31 +65,57 @@ Portafolio web moderno, responsive y animado construido con Next.js 16, TypeScri
 git clone https://github.com/TU_USUARIO/TU_REPOSITORIO.git
 cd TU_REPOSITORIO
 
-# Instalar dependencias (elige uno)
-bun install      # recomendado
-# o
-npm install
+# Instalar dependencias
+bun install
 ```
 
 ### Ejecutar en desarrollo
 
 ```bash
-bun run dev      # recomendado
-# o
-npm run dev
+bun run dev
 ```
 
 El sitio estará disponible en `http://localhost:3000`
 
-### Construir para producción
+> 💡 En desarrollo local **no** se aplica `basePath`, así que los enlaces y assets funcionan en la raíz. El `basePath` se activa automáticamente solo en el build de producción dentro de GitHub Actions.
+
+---
+
+## 🌐 Despliegue en GitHub Pages
+
+El proyecto ya está configurado para desplegarse automáticamente. Solo necesitas:
+
+### 1. Sube el código a GitHub
 
 ```bash
-bun run build
-bun run start
-# o
-npm run build
-npm run start
+git init
+git add .
+git commit -m "Portafolio profesional listo para GitHub Pages"
+git branch -M main
+git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
+git push -u origin main
 ```
+
+> ⚠️ El repositorio debe ser **público** (GitHub Pages gratis requiere repo público).
+
+### 2. Activa GitHub Pages
+
+1. Entra a tu repositorio → pestaña **Settings** → menú lateral **Pages**
+2. En **"Build and deployment"** → **Source**, selecciona **"GitHub Actions"**
+
+### 3. Listo 🎉
+
+El workflow `.github/workflows/deploy.yml` se ejecuta automáticamente con cada push a `main`. En ~2 minutos tu sitio estará en:
+
+```
+https://TU_USUARIO.github.io/TU_REPOSITORIO/
+```
+
+Puedes ver el progreso en la pestaña **Actions** del repositorio.
+
+### ¿Cómo funciona el `basePath` automáticamente?
+
+`next.config.ts` lee la variable `GITHUB_REPOSITORY` (que GitHub Actions inyecta automáticamente en formato `usuario/repo`). Si existe y estamos en build de producción, añade `basePath: "/repo"` automáticamente. **No tienes que configurar nada manualmente.**
 
 ---
 
@@ -94,16 +123,19 @@ npm run start
 
 ```
 .
+├── .github/
+│   └── workflows/
+│       └── deploy.yml              # 🚀 Workflow de despliegue a GitHub Pages
 ├── public/
-│   └── Eduardo_Poveda_CV.pdf      # CV descargable
+│   ├── .nojekyll                   # Evita que Pages ignore la carpeta _next/
+│   └── Eduardo_Poveda_CV.pdf       # CV descargable
 ├── src/
 │   ├── app/
-│   │   ├── api/contact/route.ts   # API del formulario de contacto
-│   │   ├── globals.css            # Estilos globales + tema
-│   │   ├── layout.tsx             # Layout raíz + metadata SEO
-│   │   └── page.tsx               # Página principal (composición)
+│   │   ├── globals.css             # Estilos globales + tema
+│   │   ├── layout.tsx              # Layout raíz + metadata SEO
+│   │   └── page.tsx                # Página principal (composición)
 │   ├── components/
-│   │   ├── portfolio/             # Secciones del portafolio
+│   │   ├── portfolio/              # Secciones del portafolio
 │   │   │   ├── navbar.tsx
 │   │   │   ├── hero.tsx
 │   │   │   ├── about.tsx
@@ -116,10 +148,11 @@ npm run start
 │   │   │   └── section-heading.tsx
 │   │   ├── theme-provider.tsx
 │   │   ├── theme-toggle.tsx
-│   │   └── ui/                    # Componentes shadcn/ui
+│   │   └── ui/                     # Componentes shadcn/ui
 │   └── lib/
-│       ├── portfolio-data.ts      # ⭐ Toda la info del CV (editar aquí)
-│       └── utils.ts
+│       ├── portfolio-data.ts       # ⭐ Toda la info del CV (editar aquí)
+│       └── utils.ts                # cn() + assetPath() helper
+├── next.config.ts                  # Static export + basePath automático
 ├── package.json
 └── README.md
 ```
@@ -134,15 +167,15 @@ Todo el contenido del portafolio está centralizado en un solo archivo:
 src/lib/portfolio-data.ts
 ```
 
-Para actualizar tu información (experiencia, skills, logros, educación, datos de contacto, etc.), edita ese archivo y los cambios se reflejarán en todo el sitio automáticamente.
+Edita ese archivo para actualizar experiencia, skills, logros, educación, datos de contacto, etc. Los cambios se reflejarán en todo el sitio automáticamente.
 
 ### Cambiar el CV descargable
 
-Reemplaza el archivo:
-```
-public/Eduardo_Poveda_CV.pdf
-```
-con tu versión más reciente (mantén el mismo nombre o actualiza las referencias en `navbar.tsx`, `hero.tsx` y el componente mobile del navbar).
+Reemplaza `public/Eduardo_Poveda_CV.pdf` con tu versión más reciente (mantén el mismo nombre, o actualiza las referencias en `navbar.tsx` y `hero.tsx`).
+
+### Cambiar el email de destino del formulario
+
+Edita el campo `email` en `src/lib/portfolio-data.ts`. El formulario abre el cliente de correo del visitante con todo prellenado hacia esa dirección.
 
 ---
 
